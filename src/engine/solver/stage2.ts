@@ -1,5 +1,6 @@
 import { CENTER, WHITE, type Color, type CubeState } from '../cube';
 import { applyMove, type Move } from '../moves';
+import { turnsUntil, Y_COST } from './builder';
 import { EDGE_SLOTS, findEdge } from '../pieces';
 import { isStageComplete } from '../stages';
 import { applySteps, simplifySteps, type Step } from '../steps';
@@ -8,17 +9,6 @@ import type { StageResult } from './types';
 import { petals, placedCross } from './whiteEdges';
 
 const UF_SLOT = EDGE_SLOTS.findIndex(e => e.pos.join() === '0,1,1');
-const Y_COST = [0, 1, 2, 1];
-
-function turnsUntil(s: CubeState, axis: 'y' | 'U', ok: (x: CubeState) => boolean): number {
-  let cur = s;
-  for (let k = 0; k < 4; k++) {
-    if (ok(cur)) return k;
-    cur = applyMove(cur, { axis, turns: 1 });
-  }
-  throw new Error('unreachable');
-}
-
 /** Trận 2 – Dấu cộng trắng: each petal goes down with "y to its colour, U to line up, F2". */
 export function solveStage2(s: CubeState): StageResult {
   if (petals(s).length + placedCross(s).length !== 4) {
