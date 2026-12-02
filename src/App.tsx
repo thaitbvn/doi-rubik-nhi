@@ -3,6 +3,7 @@ import { useRoute } from './app/router';
 import HomeScreen from './screens/HomeScreen';
 import LessonScreen from './screens/LessonScreen';
 import MapScreen from './screens/MapScreen';
+import ParentScreen from './screens/ParentScreen';
 import RescueScreen from './screens/RescueScreen';
 
 function Screen() {
@@ -10,6 +11,8 @@ function Screen() {
   switch (route.name) {
     case 'map':
       return <MapScreen />;
+    case 'parent':
+      return <ParentScreen />;
     case 'rescue':
       return <RescueScreen />;
     case 'lesson':
