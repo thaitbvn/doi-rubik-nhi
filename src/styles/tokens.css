@@ -1,0 +1,32 @@
+/* Approved design tokens (Claude Design canvas) and the child's cube palette. */
+:root {
+  --grass: #237a3b;
+  --grass-2: #2a8743;
+  --navy: #13294b;
+  --navy-2: #1c3762;
+  --sun: #ffc531;
+  --sun-shadow: #c68e0b;
+  --lesson-bg: #e5f1e8;
+  --parent-bg: #eef2f7;
+  --muted: #3c4e66;
+  --muted-2: #5b687b;
+  --line: #e4e9f0;
+  --cube-body: #1b2030;
+  --ok: #1e8a3e;
+  --warn-bg: #ffe9d6;
+  --warn: #b4510a;
+  --white: #ffffff;
+
+  --sticker-white: #f4f4f1;
+  --sticker-red: #e90100;
+  --sticker-green: #00bf29;
+  --sticker-yellow: #ecf900;
+  --sticker-orange: #ff7504;
+  --sticker-blue: #0064ff;
+
+  --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  --grass-stripes: repeating-linear-gradient(90deg, var(--grass) 0 118px, var(--grass-2) 118px 236px);
+  color-scheme: light;
+}

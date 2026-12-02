@@ -6,5 +6,6 @@ export default defineConfig({
   plugins: [react()],
   test: {
     exclude: [...configDefaults.exclude, '**/*.stress.test.ts'],
+    setupFiles: ['src/test/setup.ts'],
   },
 })
