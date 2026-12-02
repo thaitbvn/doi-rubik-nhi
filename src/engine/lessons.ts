@@ -4,7 +4,6 @@ import { EDGE_SLOTS, pieceSolved } from './pieces';
 import { mulberry32, randomMoves, type Rng } from './rng';
 import { solveStage1 } from './solver/stage1';
 import { solveStage2 } from './solver/stage2';
-import { petals } from './solver/whiteEdges';
 import { applySteps, invertSteps, simplifySteps, turnSteps, type Step } from './steps';
 
 export type LessonVariant =
