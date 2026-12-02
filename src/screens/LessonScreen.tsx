@@ -165,7 +165,7 @@ export default function LessonScreen({ match, lesson }: Props) {
     v.phase === 'done' ? (
       <div className="progress-card done">
         <div className="done__stars" aria-label={`${stars} sao`} role="img">
-          {[0, 1, 2].map(i => <IconStar key={i} size={64} filled={i < stars} />)}
+          {[0, 1, 2].map(i => <IconStar key={i} size={52} filled={i < stars} />)}
         </div>
         <p className="done__title">{session.spec.kind === 'final' ? 'Thắng trận!' : 'Xong bài!'}</p>
       </div>

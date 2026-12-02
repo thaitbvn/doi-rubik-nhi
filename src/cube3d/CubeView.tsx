@@ -92,7 +92,7 @@ export default function CubeView({ state, moves, playKey = 0, speed = 'normal', 
   }, [state, moves, playKey, speed, ready]);
 
   return (
-    <div ref={wrap} style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div ref={wrap} style={{ position: 'absolute', inset: 0 }}>
       <canvas ref={canvas} role="img" aria-label={label ?? 'Khối Rubik'} style={{ width: '100%', height: '100%', display: 'block' }} />
     </div>
   );

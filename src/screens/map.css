@@ -33,6 +33,6 @@
 .panel__go { width: 100%; font-size: 40px; }
 @media (orientation: portrait) {
   .map__body { flex-direction: column; align-items: stretch; }
-  .map__board { flex: none; width: 100%; max-width: none; }
+  .map__board { flex: none; width: min(100%, calc(38vh * 740 / 660)); max-width: none; align-self: center; }
   .panel { flex: none; }
 }
