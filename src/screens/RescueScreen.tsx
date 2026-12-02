@@ -38,6 +38,7 @@ export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, n
   const [busy, setBusy] = useState(false);
   const [playKey, setPlayKey] = useState(0);
 
+  const preview = useMemo(() => Uint8Array.from(paint), [paint]);
   const counts = useMemo(() => {
     const c = [0, 0, 0, 0, 0, 0];
     paint.forEach(x => c[x]++);
@@ -70,8 +71,13 @@ export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, n
     const state = check();
     if (!state) return;
     setStage({ name: 'solving' });
-    const steps = await requestRecovery(state);
-    setStage({ name: 'play', start: state, steps, index: -1 });
+    try {
+      const steps = await requestRecovery(state);
+      setStage({ name: 'play', start: state, steps, index: -1 });
+    } catch {
+      setStage({ name: 'paint' });
+      setMessage({ text: 'Tròn chưa tính được. Bố mẹ bấm "Xong, giải tiếp" để thử lại nhé.', ok: false });
+    }
   };
 
   const header = (
@@ -149,6 +155,12 @@ export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, n
                 </button>
               ))}
             </div>
+          </section>
+          <section className="rescue__card rescue__preview" aria-label="Xem trước">
+            <div className="rescue__preview-cube">
+              <CubeView state={preview} label="Khối bố mẹ vừa tô" />
+            </div>
+            <p className="rescue__preview-text">Hình này phải giống khối trong tay khi nhìn từ góc trên bên phải.</p>
           </section>
           {message && (
             <div role="status" className={`rescue__msg${message.ok ? ' rescue__msg--ok' : ''}`}>{message.text}</div>

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useProgress } from '../app/ProgressContext';
 import { isUnlocked, lessonKey, totalStars, type Progress } from '../app/progress';
 import { navigate } from '../app/router';
@@ -31,11 +31,13 @@ const pct = (x: number, total: number) => `${(x / total) * 100}%`;
 
 export default function MapScreen() {
   const { progress } = useProgress();
-  const now = currentMatch(progress);
+  const current = currentMatch(progress);
+  const [picked, setPicked] = useState<number | null>(null);
+  const now = MATCHES.find(m => m.id === picked) ?? current;
   const stateOf = (m: MatchSpec): NodeState => {
     if (progress.matchesWon.includes(m.id)) return 'won';
     if (m.lessons.length === 0) return 'soon';
-    return m.id === now.id ? 'now' : 'locked';
+    return m.id === current.id ? 'now' : 'locked';
   };
   const next = nextLesson(progress, now);
 
@@ -72,12 +74,16 @@ export default function MapScreen() {
             return (
               <div key={m.id} className={`node node--${st}`} style={style}>
                 {st === 'now' ? (
-                  <button type="button" className="node__ball" aria-label={label} onClick={() => navigate({ name: 'lesson', match: m.id, lesson: next })}>
+                  <button type="button" className="node__ball" aria-label={label} onClick={() => (now.id === m.id ? navigate({ name: 'lesson', match: m.id, lesson: next }) : setPicked(null))}>
                     {m.id}
+                  </button>
+                ) : st === 'won' ? (
+                  <button type="button" className="node__ball" aria-label={label} onClick={() => setPicked(m.id)}>
+                    <IconCup size={44} fill="#13294B" stroke="#13294B" />
                   </button>
                 ) : (
                   <div className="node__ball" role="img" aria-label={label}>
-                    {st === 'won' ? <IconCup size={44} fill="#13294B" stroke="#13294B" /> : <IconLock size={34} />}
+                    <IconLock size={34} />
                   </div>
                 )}
                 {st === 'won' && stars > 0 && (
@@ -100,7 +106,7 @@ export default function MapScreen() {
 
         <section className="panel" aria-label="Trận đang đá">
           <div>
-            <p className="panel__eyebrow">Trận đang đá</p>
+            <p className="panel__eyebrow">{progress.matchesWon.includes(now.id) ? 'Trận đã thắng · chơi lại' : 'Trận đang đá'}</p>
             <h2 className="panel__title">{`Trận ${now.id} · ${now.name}`}</h2>
           </div>
           <ol className="panel__list">

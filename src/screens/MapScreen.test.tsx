@@ -44,4 +44,15 @@ describe('MapScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /Đá tiếp/ }));
     expect(window.location.hash).toBe('#/lesson/1/1');
   });
+  it('opens a won match to replay its lessons', () => {
+    let p = emptyProgress();
+    for (let i = 0; i < 4; i++) p = recordLesson(p, 1, i, 3, false);
+    p = recordLesson(p, 1, 4, 3, true);
+    show(p);
+    fireEvent.click(screen.getByLabelText('Trận 1: Bông hoa trắng, đã thắng'));
+    const panel = screen.getByRole('region', { name: 'Trận đang đá' });
+    expect(within(panel).getByRole('heading', { name: 'Trận 1 · Bông hoa trắng' })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole('button', { name: /Tự sút/ }));
+    expect(window.location.hash).toBe('#/lesson/1/3');
+  });
 });

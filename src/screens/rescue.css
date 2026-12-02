@@ -24,6 +24,9 @@
 .rescue__swatch-name { font-weight: 800; font-size: 15px; }
 .rescue__swatch-count { font-weight: 800; font-size: 14px; color: #1e6b34; }
 .rescue__swatch-count--bad { color: var(--warn); }
+.rescue__preview { flex-direction: row; align-items: center; padding: 10px 16px; }
+.rescue__preview-cube { position: relative; flex: none; width: 150px; height: 150px; }
+.rescue__preview-text { font-weight: 700; font-size: 15px; color: var(--muted); }
 .rescue__msg { border-radius: 20px; padding: 14px 16px; background: var(--warn-bg); font-weight: 700; font-size: 16px; line-height: 1.35; }
 .rescue__msg--ok { background: #e3f4e7; }
 .rescue__actions { margin-top: auto; display: flex; gap: 10px; }

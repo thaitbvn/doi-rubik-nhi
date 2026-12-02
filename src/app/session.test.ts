@@ -68,9 +68,19 @@ describe('lesson session', () => {
     expect(view(s).say).toBe('Khối hơi khác Tròn nghĩ rồi, nhờ bố mẹ Cứu bóng nhé!');
     expect(equalStates(expectedState(s), expected)).toBe(true);
     s = resumeAfterRescue(s);
+    expect(s.phase).toBe('hold');
+    expect(view(s).say).toBe('Cầm khối như mới: tâm TRẮNG ở trên, XANH LÁ ở trước');
+    s = answer(s, true);
     expect(s.phase).toBe('setup');
     expect(s.index).toBe(0);
     expect(starsOf(playThrough(s).s)).toBeLessThanOrEqual(2);
+  });
+  it('asks the child to hold the cube again before every new round of a final', () => {
+    let s = answer(startSession(M2, M2.lessons[3], 1), true);
+    for (let guard = 0; guard < 500 && s.round === 0; guard++) s = view(s).asks ? answer(s, true) : next(s);
+    expect(s.round).toBe(1);
+    expect(s.phase).toBe('hold');
+    expect(view(s).say).toBe('Cầm khối như mới: tâm TRẮNG ở trên, XANH LÁ ở trước');
   });
   it('a scrambled cube at the start also goes to Cứu bóng', () => {
     const s = answer(startSession(M1, M1.lessons[1], 0), false);

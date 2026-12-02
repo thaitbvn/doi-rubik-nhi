@@ -1,11 +1,19 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { CubeViewProps } from '../cube3d/CubeView';
 import { validationMessage } from '../content/validationText';
 import RescueScreen from './RescueScreen';
 
-vi.mock('../cube3d/CubeView', () => ({ default: (_: CubeViewProps) => <div data-testid="cube" /> }));
+const cube = vi.hoisted(() => ({ props: null as CubeViewProps | null }));
+vi.mock('../cube3d/CubeView', () => ({
+  default: (p: CubeViewProps) => {
+    cube.props = p;
+    return <div data-testid="cube" />;
+  },
+}));
+const recovery = vi.hoisted(() => ({ request: vi.fn() }));
+vi.mock('../app/recoveryClient', () => ({ requestRecovery: recovery.request }));
 vi.mock('../app/speech', () => ({ speak: vi.fn(), stopSpeech: vi.fn() }));
 
 function passGate() {
@@ -49,5 +57,21 @@ describe('RescueScreen', () => {
     expect(within(net).getByRole('button', { name: 'Mặt trên, ô 1, màu đỏ' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /^Đỏ/ }).textContent).toContain('10/9');
     expect(screen.getByRole('button', { name: /^Trắng/ }).textContent).toContain('8/9');
+  });
+  it('previews the painted cube in 3D', () => {
+    passGate();
+    expect(cube.props?.state[0]).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: /^Đỏ/ }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Khối trải phẳng' })).getByRole('button', { name: 'Mặt trên, ô 1, màu trắng' }));
+    expect(cube.props?.state[0]).toBe(1);
+  });
+  it('lets the parent retry when Tròn cannot compute the way back', async () => {
+    recovery.request.mockRejectedValueOnce(new Error('offline'));
+    passGate();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Xong, giải tiếp' }));
+    });
+    expect(screen.getByText(/Tròn chưa tính được/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Xong, giải tiếp' }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

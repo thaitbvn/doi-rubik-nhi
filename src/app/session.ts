@@ -196,15 +196,16 @@ export function answer(s: Session, yes: boolean): Session {
       return yes ? enterCleanup(s) : enterRescue(s, r.afterSolve, true);
     case 'check':
       if (!yes) return enterRescue(s, r.end, true);
-      return s.round + 1 < s.rounds.length ? enterSetup({ ...s, round: s.round + 1 }) : { ...s, phase: 'done' };
+      // The cube may end a round solved but turned: always re-hold it before the next round.
+      return s.round + 1 < s.rounds.length ? { ...s, round: s.round + 1, phase: 'hold', index: 0, revealed: 0 } : { ...s, phase: 'done' };
     default:
       return s;
   }
 }
 
-/** After Cứu bóng the cube is solved again: restart the current round from its setup. */
+/** After Cứu bóng the cube is solved (maybe turned): hold it again, then restart the round's setup. */
 export function resumeAfterRescue(s: Session): Session {
-  return enterSetup({ ...s, rescueState: null });
+  return { ...s, rescueState: null, phase: 'hold', index: 0, revealed: 0 };
 }
 
 /** What the app believes the cube looks like now (pre-fills the Cứu bóng painter). */

@@ -10,10 +10,10 @@ async function onMainThread(s: CubeState): Promise<Step[]> {
   return planRecovery(s);
 }
 
-/** Way back to a solved cube, computed in a worker; falls back to the main thread on any failure. */
+/** Way back to a solved cube, computed in a worker; falls back to the main thread; rejects if both fail. */
 export function requestRecovery(s: CubeState, makeWorker: WorkerFactory | null = defaultFactory, timeoutMs = 20_000): Promise<Step[]> {
   if (!makeWorker || typeof Worker === 'undefined' && makeWorker === defaultFactory) return onMainThread(s);
-  return new Promise<Step[]>(resolve => {
+  return new Promise<Step[]>((resolve, reject) => {
     let settled = false;
     let worker: Worker | null = null;
     const fallback = () => {
@@ -21,7 +21,7 @@ export function requestRecovery(s: CubeState, makeWorker: WorkerFactory | null =
       settled = true;
       clearTimeout(timer);
       worker?.terminate();
-      onMainThread(s).then(resolve);
+      onMainThread(s).then(resolve, reject);
     };
     const timer = setTimeout(fallback, timeoutMs);
     try {
