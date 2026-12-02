@@ -1,0 +1,21 @@
+.home { position: relative; min-height: 100%; overflow: hidden; display: flex; flex-direction: column;
+  padding: max(24px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)); }
+.home__chalk { position: absolute; border: 5px solid rgba(255, 255, 255, 0.32); pointer-events: none; }
+.home__circle { left: 8%; top: 40%; width: 380px; height: 380px; border-radius: 50%; }
+.home__box { right: -150px; top: 26%; width: 300px; height: 400px; }
+.home__top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.home__score { background: var(--navy); color: var(--white); border-radius: 18px; padding: 12px 22px; }
+.home__parent { border: 0; background: rgba(19, 41, 75, 0.6); color: var(--white); font-family: var(--font-body); font-size: 20px; }
+.home__main { position: relative; flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; }
+.home__tron { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.home__bubble { font-size: 32px; max-width: 420px; text-align: center; }
+.home__bubble::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 28px; height: 28px; background: var(--white); transform: translateX(-50%) rotate(45deg); }
+.home__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; }
+.home__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(64px, 9vw, 108px); line-height: 0.92; letter-spacing: -1px; text-wrap: balance; }
+.home__sub { font-size: 28px; font-weight: 700; color: rgba(255, 255, 255, 0.92); }
+.home__go { min-height: 112px; font-size: 52px; padding: 0 56px 0 44px; margin-top: 12px; }
+.home__hint { font-size: 21px; font-weight: 700; color: rgba(255, 255, 255, 0.88); }
+@media (orientation: portrait) {
+  .home__main { grid-template-columns: minmax(0, 1fr); gap: 24px; justify-items: center; }
+  .home__copy { align-items: center; text-align: center; order: -1; }
+}

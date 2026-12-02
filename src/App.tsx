@@ -1,8 +1,9 @@
+import { ProgressProvider } from './app/ProgressContext';
 import { useRoute } from './app/router';
 import HomeScreen from './screens/HomeScreen';
 import MapScreen from './screens/MapScreen';
 
-export default function App() {
+function Screen() {
   const route = useRoute();
   switch (route.name) {
     case 'map':
@@ -10,4 +11,12 @@ export default function App() {
     default:
       return <HomeScreen />;
   }
+}
+
+export default function App() {
+  return (
+    <ProgressProvider>
+      <Screen />
+    </ProgressProvider>
+  );
 }
