@@ -7,7 +7,10 @@ import { makeScramble } from '../scramble';
 import { isStageComplete } from '../stages';
 import { applySteps, isKidSafe } from '../steps';
 import { S } from '../testUtils';
+import { buildLesson } from '../lessons';
 import { solveBeginner } from './index';
+import { solveStage1 } from './stage1';
+import { solveStage2 } from './stage2';
 
 const HOLDS = ['', 'y', "y'", 'x', "x'", 'z', "z'", 'z2', 'x2', 'x y', "z' y2"];
 
@@ -23,6 +26,20 @@ describe('solveBeginner', () => {
     const rerun = solveBeginner(held);
     expect(rerun[0].stage).toBe(4);
     expect(isSolved(rerun[rerun.length - 1].end)).toBe(true);
+  });
+  it('keeps cross edges already placed when painted partway through Trận 2', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const midCross = applySteps(S, buildLesson('cross-2', seed).setup);
+      const results = solveBeginner(midCross);
+      expect(results[0].stage).toBe(2);
+      expect(isSolved(results[results.length - 1].end)).toBe(true);
+    }
+    const scrambled = applyMoves(S, randomMoves(mulberry32(31), 25, { faces: FACES }));
+    const daisy = solveStage1(scrambled).end;
+    const steps = solveStage2(daisy).steps;
+    const firstDrop = steps.findIndex(st => st.kind === 'turn' && st.move.axis === 'F');
+    const partway = applySteps(daisy, steps.slice(0, firstDrop + 1));
+    expect(solveBeginner(partway)[0].stage).toBe(2);
   });
   it('solves 500 scrambles held any way', () => {
     const rng = mulberry32(2026);

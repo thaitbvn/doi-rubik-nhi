@@ -8,6 +8,7 @@ import { solveStage5 } from './stage5';
 import { solveStage6 } from './stage6';
 import { solveStage7 } from './stage7';
 import type { StageResult } from './types';
+import { petals, placedCross } from './whiteEdges';
 
 const SOLVERS: Record<StageId, (s: CubeState) => StageResult> = {
   1: solveStage1,
@@ -22,7 +23,9 @@ const SOLVERS: Record<StageId, (s: CubeState) => StageResult> = {
 /** Beginner-method solve, continuing from the highest match already won. */
 export function solveBeginner(s: CubeState): StageResult[] {
   if (isSolved(s)) return [];
-  const done = ([6, 5, 4, 3, 2] as StageId[]).find(k => isStageComplete(k, s)) ?? 0;
+  let done = ([6, 5, 4, 3, 2] as StageId[]).find(k => isStageComplete(k, s)) ?? 0;
+  // Daisy done, or partway through Trận 2 (petals plus edges already home): carry on with Trận 2.
+  if (done === 0 && petals(s).length + placedCross(s).length === 4) done = 1;
   const results: StageResult[] = [];
   let cur = s;
   for (let k = done + 1; k <= 7; k++) {
