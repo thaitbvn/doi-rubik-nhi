@@ -50,7 +50,7 @@ export class CubeScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    this.camera.position.copy(CAMERA_DIR.clone().multiplyScalar(11.5));
+    this.camera.position.copy(CAMERA_DIR.clone().multiplyScalar(9.6));
     this.camera.lookAt(0, 0, 0);
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -128,14 +128,14 @@ export class CubeScene {
     const pts = move ? arrowPath(move) : [];
     if (pts.length) {
       const curve = new THREE.CatmullRomCurve3(pts.map(v3), false, 'catmullrom', 0.1);
-      const edge = new THREE.MeshBasicMaterial({ color: ARROW_EDGE_HEX });
+      const edge = new THREE.MeshBasicMaterial({ color: ARROW_EDGE_HEX, side: THREE.BackSide });
       const fill = new THREE.MeshBasicMaterial({ color: ARROW_HEX });
-      const outer = new THREE.TubeGeometry(curve, 48, 0.11, 10, false);
-      const inner = new THREE.TubeGeometry(curve, 48, 0.07, 10, false);
+      const outer = new THREE.TubeGeometry(curve, 48, 0.14, 12, false);
+      const inner = new THREE.TubeGeometry(curve, 48, 0.085, 12, false);
       const end = v3(pts[pts.length - 1]);
       const dir = end.clone().sub(curve.getPointAt(0.96)).normalize();
-      const headOuter = new THREE.ConeGeometry(0.26, 0.46, 20);
-      const headInner = new THREE.ConeGeometry(0.2, 0.38, 20);
+      const headOuter = new THREE.ConeGeometry(0.32, 0.54, 20);
+      const headInner = new THREE.ConeGeometry(0.25, 0.44, 20);
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
       const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, pos?: THREE.Vector3) => {
         const m = new THREE.Mesh(geo, mat);
