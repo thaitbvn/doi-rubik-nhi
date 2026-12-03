@@ -11,7 +11,7 @@ describe('router', () => {
     expect(parseHash('#/lesson/x/1')).toEqual({ name: 'home' });
   });
   it('round-trips every valid route', () => {
-    for (const h of ['#/', '#/map', '#/lesson/1/0', '#/rescue', '#/parent']) {
+    for (const h of ['#/', '#/map', '#/lesson/1/0', '#/rescue', '#/parent', '#/rewards']) {
       expect(routeHash(parseHash(h))).toBe(h);
     }
   });

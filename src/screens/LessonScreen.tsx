@@ -10,7 +10,7 @@ import { speak } from '../app/speech';
 import { MATCHES, lessonsInMatch } from '../content/matches';
 import BigButton from '../ui/BigButton';
 import DanceCard from '../ui/DanceCard';
-import { IconBulb, IconCheck, IconReplay, IconStar } from '../ui/icons';
+import { IconBulb, IconCheck, IconCup, IconReplay, IconStar } from '../ui/icons';
 import PlayerHead from '../ui/PlayerHead';
 import PlayerLayout from '../ui/PlayerLayout';
 
@@ -91,11 +91,9 @@ export default function LessonScreen({ match, lesson }: Props) {
     });
     navigate({ name: 'rescue' });
   };
-  const nextLessonIndex = lesson + 1 < lessonsInMatch(match) ? lesson + 1 : null;
   const goNext = () => {
-    if (nextLessonIndex !== null && isUnlocked(progress, match, nextLessonIndex, lessonsInMatch)) {
-      navigate({ name: 'lesson', match, lesson: nextLessonIndex });
-    } else navigate({ name: 'map' });
+    if (isUnlocked(progress, match, lesson + 1, lessonsInMatch)) navigate({ name: 'lesson', match, lesson: lesson + 1 });
+    else navigate({ name: 'map' });
   };
 
   const stepping = v.showStep && !!v.step;
@@ -126,7 +124,11 @@ export default function LessonScreen({ match, lesson }: Props) {
       actions = (
         <>
           <BigButton variant="secondary" onClick={() => navigate({ name: 'map' })}>Về bản đồ</BigButton>
-          <BigButton onClick={goNext}>{nextLessonIndex !== null ? 'Bài tiếp' : 'Về bản đồ'}</BigButton>
+          {session.spec.kind === 'final' ? (
+            <BigButton onClick={() => navigate({ name: 'rewards' })}><IconCup size={40} fill="#13294B" />Xem cúp</BigButton>
+          ) : (
+            <BigButton onClick={goNext}>Bài tiếp</BigButton>
+          )}
         </>
       );
       break;

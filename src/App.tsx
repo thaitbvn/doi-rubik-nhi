@@ -7,6 +7,7 @@ import LessonScreen from './screens/LessonScreen';
 import MapScreen from './screens/MapScreen';
 import ParentScreen from './screens/ParentScreen';
 import RescueScreen from './screens/RescueScreen';
+import RewardsScreen from './screens/RewardsScreen';
 
 function Screen() {
   const route = useRoute();
@@ -15,6 +16,8 @@ function Screen() {
       return <MapScreen />;
     case 'parent':
       return <ParentScreen />;
+    case 'rewards':
+      return <RewardsScreen />;
     case 'rescue':
       return <RescueScreen />;
     case 'lesson': {

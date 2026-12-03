@@ -55,6 +55,10 @@ export default function MapScreen() {
             <IconStar size={28} />
             <span>{`${totalStars(progress)} sao`}</span>
           </div>
+          <button type="button" className="pill map__cups" onClick={() => navigate({ name: 'rewards' })}>
+            <IconCup size={30} fill="#FFC531" stroke="#13294B" />
+            Tủ cúp
+          </button>
           <button type="button" className="round-btn map__home" aria-label="Góc bố mẹ" onClick={() => navigate({ name: 'parent' })}>
             <IconGear size={28} />
           </button>

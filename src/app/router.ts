@@ -4,12 +4,14 @@ export type Route =
   | { name: 'home' }
   | { name: 'map' }
   | { name: 'lesson'; match: number; lesson: number }
+  | { name: 'rewards' }
   | { name: 'rescue' }
   | { name: 'parent' };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');
   if (path === '/map') return { name: 'map' };
+  if (path === '/rewards') return { name: 'rewards' };
   if (path === '/rescue') return { name: 'rescue' };
   if (path === '/parent') return { name: 'parent' };
   const m = /^\/lesson\/(\d+)\/(\d+)$/.exec(path);

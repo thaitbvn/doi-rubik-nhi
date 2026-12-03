@@ -4,6 +4,7 @@
 .map__hello { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 800; font-size: 34px; }
 .map__actions { display: flex; align-items: center; gap: 12px; }
 .map__total { background: var(--navy); color: var(--white); }
+.map__cups { border: 0; background: var(--white); color: var(--navy); font-size: 24px; }
 .map__home { border: 0; background: rgba(19, 41, 75, 0.6); color: var(--white); width: 56px; height: 56px; }
 .map__body { flex: 1; display: flex; gap: 24px; align-items: flex-start; min-height: 0; }
 .map__board { position: relative; flex: 1 1 640px; min-width: 0; max-width: 760px; aspect-ratio: 740 / 660; }
@@ -35,5 +36,8 @@
 @media (orientation: portrait) {
   .map__body { flex-direction: column; align-items: stretch; }
   .map__board { flex: none; width: min(100%, calc(38vh * 740 / 660)); max-width: none; align-self: center; }
-  .panel { flex: none; }
+  .panel { flex: none; gap: 12px; padding: 20px 26px; }
+  /* The board is about 70% of its landscape size here, so its nodes are too. */
+  .node { transform: scale(0.73); transform-origin: top center; }
+  .node__label { font-size: 22px; }
 }

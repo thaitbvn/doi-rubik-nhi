@@ -149,4 +149,13 @@ describe('LessonScreen', () => {
       }
     }, 60_000);
   });
+
+  it('a won final leads to the trophy room', () => {
+    show(2, 3);
+    for (let i = 0; i < 400 && !screen.queryByText('Thắng trận!'); i++) fireEvent.click(primary());
+    expect(loadProgress().matchesWon).toEqual([2]);
+    expect(primary().textContent).toBe('Xem cúp');
+    fireEvent.click(primary());
+    expect(window.location.hash).toBe('#/rewards');
+  });
 });
