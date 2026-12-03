@@ -7,7 +7,7 @@ import { StepBuilder, turnsUntil } from './builder';
 import { macroSearch } from './macro';
 import type { StageResult } from './types';
 
-export const TEMP_MESS_NOTE = 'Các tầng khác sẽ rối tạm thời, đừng lo — làm tiếp sẽ tự về!';
+export const TEMP_MESS_NOTE = 'Các tầng khác sẽ rối tạm thời, đừng lo! Làm tiếp sẽ tự về!';
 
 const MACROS: Step[][] = [0, 1, 2, 3].map(m => [
   ...(m ? [{ kind: 'rotate', move: { axis: 'y', turns: m } as Move } as Step] : []),

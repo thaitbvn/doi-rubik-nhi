@@ -1,9 +1,11 @@
 import { STICKERS, WHITE, isSolved, solvedState, type CubeState, type FaceName } from './cube';
+import { danceCase, type DanceVariant } from './danceLessons';
 import { applyMove, KID_FACES, type Move } from './moves';
 import { EDGE_SLOTS, pieceSolved } from './pieces';
 import { mulberry32, randomMoves, type Rng } from './rng';
 import { solveStage1 } from './solver/stage1';
 import { solveStage2 } from './solver/stage2';
+import type { StageId } from './stages';
 import { applySteps, invertSteps, simplifySteps, turnSteps, type Step } from './steps';
 
 export type LessonVariant =
@@ -14,11 +16,12 @@ export type LessonVariant =
   | 'daisy-top-flipped'
   | 'cross-1'
   | 'cross-2'
-  | 'cross-4';
+  | 'cross-4'
+  | DanceVariant;
 
 export interface Lesson {
   id: string;
-  stage: 1 | 2;
+  stage: StageId;
   variant: LessonVariant;
   seed: number;
   setup: Step[];
@@ -93,10 +96,10 @@ function cleanupFor(setup: Step[], solution: Step[]): Step[] {
   return isSolved(end) ? [] : simplifySteps(invertSteps([...setup, ...solution]));
 }
 
-/** Every lesson starts from a solved cube held white up, green front. */
-export function buildLesson(variant: LessonVariant, seed: number): Lesson {
+/** Every lesson starts from a solved cube held white up, green front; `align` is for matches 3–7. */
+export function buildLesson(variant: LessonVariant, seed: number, align = false): Lesson {
   const rng = mulberry32(seed);
-  let stage: 1 | 2 = 1;
+  let stage: StageId = 1;
   let setup: Step[] = [];
   let solution: Step[];
   switch (variant) {
@@ -122,6 +125,8 @@ export function buildLesson(variant: LessonVariant, seed: number): Lesson {
       setup = crossSetup(variant === 'cross-1' ? 1 : 2, rng);
       solution = solveStage2(applySteps(solvedState(), setup)).steps;
       break;
+    default:
+      ({ stage, setup, solution } = danceCase(variant, rng, align));
   }
   const cleanup = variant === 'tour' ? [] : cleanupFor(setup, solution);
   return { id: `${variant}-${seed}`, stage, variant, seed, setup, solution, cleanup };

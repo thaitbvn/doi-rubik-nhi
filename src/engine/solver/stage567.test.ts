@@ -44,7 +44,10 @@ describe('last-layer solvers', () => {
       }
     }
   }, 120_000);
-  it('the temporary-mess note is the agreed sentence', () => {
-    expect(TEMP_MESS_NOTE).toBe('Các tầng khác sẽ rối tạm thời, đừng lo — làm tiếp sẽ tự về!');
+  it('the temporary-mess note is the agreed text, in short sentences', () => {
+    expect(TEMP_MESS_NOTE).toBe('Các tầng khác sẽ rối tạm thời, đừng lo! Làm tiếp sẽ tự về!');
+    for (const sentence of TEMP_MESS_NOTE.split(/(?<=[.!?])\s+/)) {
+      expect(sentence.split(/\s+/).length).toBeLessThanOrEqual(12);
+    }
   });
 });
