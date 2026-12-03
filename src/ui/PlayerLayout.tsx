@@ -14,6 +14,8 @@ interface Props {
   progress?: ReactNode;
   actions: ReactNode;
   footnote?: string;
+  /** Small line under the cube, e.g. what the blinking piece is. */
+  caption?: string;
 }
 
 function Chip({ label, color }: { label: string; color: Color }) {
@@ -26,7 +28,7 @@ function Chip({ label, color }: { label: string; color: Color }) {
 }
 
 /** Shared lesson/recovery layout: cube on the left, Tròn and the big buttons on the right. */
-export default function PlayerLayout({ header, cube, holding, say, onSpeak, progress, actions, footnote }: Props) {
+export default function PlayerLayout({ header, cube, holding, say, onSpeak, progress, actions, footnote, caption }: Props) {
   return (
     <div className="player">
       {header}
@@ -38,6 +40,7 @@ export default function PlayerLayout({ header, cube, holding, say, onSpeak, prog
             <Chip label="Trước" color={holding[CENTER.F] as Color} />
           </div>
           <div className="player__cube">{cube}</div>
+          {caption && <p className="player__caption">{caption}</p>}
         </section>
         <section className="player__side" aria-label="Hướng dẫn">
           <div className="player__talk">

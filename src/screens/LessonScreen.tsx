@@ -9,6 +9,7 @@ import { answer, expectedState, hint, next, resumeAfterRescue, starsOf, startSes
 import { speak } from '../app/speech';
 import { MATCHES, lessonsInMatch } from '../content/matches';
 import BigButton from '../ui/BigButton';
+import DanceCard from '../ui/DanceCard';
 import { IconBack, IconBulb, IconCheck, IconReplay, IconStar } from '../ui/icons';
 import PlayerLayout from '../ui/PlayerLayout';
 
@@ -16,6 +17,12 @@ interface Props {
   match: number;
   lesson: number;
 }
+
+const FOCUS_CAPTION: Record<number, string> = {
+  3: 'Góc nhấp nháy là góc cần đưa về chỗ',
+  4: 'Cạnh nhấp nháy là cạnh cần đưa về chỗ',
+  7: 'Góc nhấp nháy là góc cần vặn',
+};
 
 function initialSession(match: number, lesson: number, plays: number): Session | null {
   const m = MATCHES.find(x => x.id === match);
@@ -37,6 +44,7 @@ export default function LessonScreen({ match, lesson }: Props) {
   const [session, setSession] = useState<Session | null>(() => initialSession(match, lesson, plays));
   const [busy, setBusy] = useState(false);
   const [playKey, setPlayKey] = useState(0);
+  const [playing, setPlaying] = useState<number | null>(null);
   const lock = useRef(false);
   const saved = useRef(false);
 
@@ -48,8 +56,8 @@ export default function LessonScreen({ match, lesson }: Props) {
     lock.current = false;
   }, [session]);
   useEffect(() => {
-    if (v) speak(v.say);
-  }, [v?.say, session?.phase, session?.index, session?.revealed, session?.round]);
+    if (v) speak(v.speech);
+  }, [v?.speech, session?.phase, session?.index, session?.revealed, session?.round, session?.noted]);
   useEffect(() => {
     if (moves) setPlayKey(k => k + 1);
   }, [moves]);
@@ -132,7 +140,7 @@ export default function LessonScreen({ match, lesson }: Props) {
           )}
           <BigButton disabled={busy} onClick={() => act(next)}>
             <IconCheck size={40} />
-            {session.spec.kind === 'self' && v.phase === 'solve' ? 'Con làm xong rồi' : 'Con xong rồi'}
+            {v.note ? 'Con hiểu rồi' : session.spec.kind === 'self' && v.phase === 'solve' ? 'Con làm xong rồi' : 'Con xong rồi'}
           </BigButton>
         </>
       );
@@ -161,6 +169,7 @@ export default function LessonScreen({ match, lesson }: Props) {
     </header>
   );
 
+  const isSelfSolve = session.spec.kind === 'self' && v.phase === 'solve';
   const progressCard =
     v.phase === 'done' ? (
       <div className="progress-card done">
@@ -169,11 +178,22 @@ export default function LessonScreen({ match, lesson }: Props) {
         </div>
         <p className="done__title">{session.spec.kind === 'final' ? 'Thắng trận!' : 'Xong bài!'}</p>
       </div>
-    ) : v.count > 0 ? (
+    ) : v.dance ? (
+      <DanceCard
+        dance={v.dance.id}
+        rep={v.dance.rep}
+        repeat={v.dance.repeat}
+        index={v.dance.index}
+        playing={playing}
+        progress={v.count ? (v.index + (isSelfSolve ? 0 : 1)) / v.count : undefined}
+      />
+    ) : v.intro ? (
+      <p className="intro-card">{v.intro}</p>
+    ) : v.count > 0 && !v.note ? (
       <div className="progress-card">
         <div className="progress-card__row">
           <span className="progress-card__phase">{v.label}</span>
-          <span className="progress-card__count">{`Bước ${Math.max(1, v.index + (session.spec.kind === 'self' && v.phase === 'solve' ? 0 : 1))}/${v.count}`}</span>
+          <span className="progress-card__count">{`Bước ${Math.max(1, v.index + (isSelfSolve ? 0 : 1))}/${v.count}`}</span>
         </div>
         <div className="progress-card__bar" aria-hidden="true">
           <div className="progress-card__fill" style={{ width: `${((v.index + 1) / v.count) * 100}%` }} />
@@ -186,9 +206,10 @@ export default function LessonScreen({ match, lesson }: Props) {
       header={header}
       holding={v.before}
       say={v.say}
-      onSpeak={() => speak(v.say)}
+      onSpeak={() => speak(v.speech)}
       progress={progressCard}
       actions={actions}
+      caption={v.focus.length ? FOCUS_CAPTION[match] : undefined}
       footnote={stepping ? 'Con xoay khối thật xong thì bấm nút vàng.' : undefined}
       cube={
         <CubeView
@@ -197,7 +218,9 @@ export default function LessonScreen({ match, lesson }: Props) {
           playKey={playKey}
           speed={v.phase === 'setup' || v.phase === 'cleanup' ? 'fast' : 'normal'}
           arrow={moves ? moves[0] : null}
+          highlight={v.focus}
           onBusyChange={setBusy}
+          onMove={setPlaying}
         />
       }
     />

@@ -1,0 +1,16 @@
+.dance-card { gap: 14px; padding: 20px 22px; }
+.dance-card h2 { margin: 0; }
+.dance-card__moves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dance-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px; border-radius: 18px; border: 3px solid transparent; background: #f3f5f8; color: var(--muted-2); text-align: center; }
+.dance-tile__icon { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #dde3ea; color: var(--muted-2); }
+.dance-tile__label { font-weight: 800; font-size: 16px; line-height: 1.15; }
+.dance-tile--done { background: #e3f4e7; color: var(--navy); }
+.dance-tile--done .dance-tile__icon { background: var(--ok); color: var(--white); }
+.dance-tile--now { background: #fff3cc; border-color: var(--sun); color: var(--navy); }
+.dance-tile--now .dance-tile__icon { background: var(--navy); color: var(--white); }
+/* Dances of 6–8 moves: two rows of flatter tiles. */
+.dance-card--long .dance-card__moves { gap: 8px; }
+.dance-card--long .dance-tile { gap: 4px; padding: 8px 4px; }
+.dance-card--long .dance-tile__icon { width: 40px; height: 40px; }
+.dance-card--long .dance-tile__label { font-size: 15px; }
+.intro-card { background: var(--white); border-radius: 26px; padding: 20px 24px; font-weight: 800; font-size: 24px; line-height: 1.25; }

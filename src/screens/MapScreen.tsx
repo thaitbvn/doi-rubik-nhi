@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { useProgress } from '../app/ProgressContext';
 import { isUnlocked, lessonKey, totalStars, type Progress } from '../app/progress';
 import { navigate } from '../app/router';
+import { DANCES } from '../engine';
 import { MATCHES, lessonsInMatch, type MatchSpec } from '../content/matches';
 import BigButton from '../ui/BigButton';
 import { IconCup, IconGear, IconLock, IconPlay, IconStar } from '../ui/icons';
@@ -12,8 +13,8 @@ import './map.css';
 const SPOTS: [number, number][] = [[90, 560], [260, 480], [450, 540], [620, 430], [460, 320], [270, 250], [440, 130]];
 const PATH = 'M90 560 C 160 540, 190 480, 260 480 S 390 560, 450 540 S 600 490, 620 430 S 540 330, 460 320 S 300 290, 270 250 S 340 140, 440 130 S 590 90, 650 110';
 
-type NodeState = 'won' | 'now' | 'locked' | 'soon';
-const STATE_WORD: Record<NodeState, string> = { won: 'đã thắng', now: 'đang đá', locked: 'chưa mở', soon: 'sắp có' };
+type NodeState = 'won' | 'now' | 'locked';
+const STATE_WORD: Record<NodeState, string> = { won: 'đã thắng', now: 'đang đá', locked: 'chưa mở' };
 
 /** The match to show in the side panel: first unwon playable match, else the last playable one. */
 export function currentMatch(p: Progress): MatchSpec {
@@ -36,10 +37,10 @@ export default function MapScreen() {
   const now = MATCHES.find(m => m.id === picked) ?? current;
   const stateOf = (m: MatchSpec): NodeState => {
     if (progress.matchesWon.includes(m.id)) return 'won';
-    if (m.lessons.length === 0) return 'soon';
     return m.id === current.id ? 'now' : 'locked';
   };
   const next = nextLesson(progress, now);
+  const allWon = MATCHES.every(m => progress.matchesWon.includes(m.id));
 
   return (
     <main className="map pitch">
@@ -92,15 +93,15 @@ export default function MapScreen() {
                   </div>
                 )}
                 <span className="node__label">{`${m.id} · ${m.name}`}</span>
-                {st === 'soon' && <span className="node__soon">Sắp có</span>}
               </div>
             );
           })}
           <div className="node node--final" style={{ left: pct(650, 740), top: pct(6, 660) }}>
-            <div className="node__ball" role="img" aria-label="Trận đấu thật, mở khi thắng đủ 7 trận">
+            <div className="node__ball" role="img" aria-label={`Trận đấu thật, ${allWon ? 'sắp có' : 'mở khi thắng đủ 7 trận'}`}>
               <IconCup size={60} fill="#FFC531" stroke="#FFC531" />
             </div>
             <span className="node__label">Trận đấu thật</span>
+            <span className="node__soon">{allWon ? 'Sắp có' : 'Mở khi thắng đủ 7 trận'}</span>
           </div>
         </div>
 
@@ -108,6 +109,7 @@ export default function MapScreen() {
           <div>
             <p className="panel__eyebrow">{progress.matchesWon.includes(now.id) ? 'Trận đã thắng · chơi lại' : 'Trận đang đá'}</p>
             <h2 className="panel__title">{`Trận ${now.id} · ${now.name}`}</h2>
+            {now.dances.length > 0 && <p className="panel__dance">{`Điệu mới: ${now.dances.map(d => DANCES[d].name).join(', ')}`}</p>}
           </div>
           <ol className="panel__list">
             {now.lessons.map((l, k) => {

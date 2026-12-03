@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { CubeViewProps } from '../cube3d/CubeView';
 import { ProgressProvider } from '../app/ProgressContext';
 import { emptyProgress, loadProgress, recordLesson } from '../app/progress';
+import { MATCHES } from '../content/matches';
 import LessonScreen from './LessonScreen';
 
 const cube = vi.hoisted(() => ({ props: null as CubeViewProps | null }));
@@ -84,5 +85,68 @@ describe('LessonScreen', () => {
     const ticket = JSON.parse(sessionStorage.getItem('drn.rescue')!);
     expect(ticket).toMatchObject({ match: 1, lesson: 2 });
     expect(ticket.expected.length).toBe(54);
+  });
+
+  describe('dances', () => {
+    const tiles = () => [...document.querySelectorAll('.dance-card li')].map(li => li.textContent);
+    const now = () => document.querySelector('.dance-card li[aria-current="step"]')?.textContent;
+    const toDance = () => {
+      for (let i = 0; i < 40 && !document.querySelector('.dance-card'); i++) fireEvent.click(primary());
+    };
+
+    it('shows Thang máy as a named group and walks through its moves', () => {
+      window.location.hash = '#/lesson/3/0';
+      show(3, 0);
+      expect(screen.getByText('Góc trắng bị lạc, Thang máy đưa nó về!')).toBeTruthy();
+      toDance();
+      expect(screen.getByRole('heading', { name: 'Điệu Thang máy' })).toBeTruthy();
+      expect(tiles()).toEqual(['Phải lên', 'Trên sang trái', 'Phải xuống', 'Trên sang phải']);
+      expect(now()).toBe('Phải lên');
+      expect(screen.getByText('Nước 1/4')).toBeTruthy();
+      expect(cube.props!.highlight?.length).toBe(3);
+      expect(screen.getByText('Góc nhấp nháy là góc cần đưa về chỗ')).toBeTruthy();
+      fireEvent.click(primary());
+      expect(now()).toBe('Trên sang trái');
+      expect(screen.getByText('Nước 2/4')).toBeTruthy();
+    });
+
+    it('a later round of the dance plays whole, lighting each tile in turn', () => {
+      window.location.hash = '#/lesson/3/2';
+      show(3, 2);
+      toDance();
+      // Undoing three Thang máy is three Thang máy: the puzzle itself is set up with the dance.
+      expect(screen.getByText('Lần 1/3 · Nước 1/4')).toBeTruthy();
+      for (let i = 0; i < 4; i++) fireEvent.click(primary());
+      expect(screen.getByText('Lần 2/3')).toBeTruthy();
+      expect(bubble()).toBe('Làm lại điệu Thang máy');
+      expect(cube.props!.moves?.length).toBe(4);
+      expect(now()).toBeUndefined();
+      act(() => cube.props!.onMove!(2));
+      expect(now()).toBe('Phải xuống');
+      act(() => cube.props!.onMove!(null));
+      expect(now()).toBeUndefined();
+    });
+
+    it('reads the match 7 warning before the first Thang máy', () => {
+      window.location.hash = '#/lesson/7/2';
+      show(7, 2);
+      for (let i = 0; i < 60 && !screen.queryByRole('button', { name: 'Con hiểu rồi' }); i++) fireEvent.click(primary());
+      expect(bubble()).toBe('Các tầng khác sẽ rối tạm thời, đừng lo! Làm tiếp sẽ tự về!');
+      expect(cube.props!.moves).toBeNull();
+      fireEvent.click(primary());
+      expect(screen.getByRole('heading', { name: 'Điệu Thang máy' })).toBeTruthy();
+    });
+
+    it('plays every match 3–7 lesson through to its stars', () => {
+      for (const m of MATCHES.slice(2)) {
+        m.lessons.forEach((l, k) => {
+          localStorage.clear();
+          const { unmount } = show(m.id, k);
+          for (let i = 0; i < 400 && !/Giỏi lắm/.test(bubble() ?? ''); i++) fireEvent.click(primary());
+          expect(`${l.title}: ${bubble()}`).toBe(`${l.title}: Giỏi lắm! Con được 3 sao.`);
+          unmount();
+        });
+      }
+    }, 60_000);
   });
 });

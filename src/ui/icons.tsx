@@ -1,5 +1,6 @@
 // Inline stroke icons (no emoji), drawn on a 24×24 grid.
 import type { SVGProps } from 'react';
+import type { Move } from '../engine';
 
 type P = SVGProps<SVGSVGElement> & { size?: number };
 const base = (size: number, rest: SVGProps<SVGSVGElement>) => ({ width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true, ...rest });
@@ -66,5 +67,32 @@ export const IconSpeaker = ({ size = 32, ...r }: P) => (
 export const IconBulb = ({ size = 32, ...r }: P) => (
   <svg {...base(size, r)} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
     <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+  </svg>
+);
+export const IconDone = ({ size = 30, ...r }: P) => (
+  <svg {...base(size, r)} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12.5l4.5 4.5L19 7" />
+  </svg>
+);
+
+const ARROWS = {
+  up: 'M12 19V5M6 11l6-6 6 6',
+  down: 'M12 5v14M6 13l6 6 6-6',
+  left: 'M19 12H5M11 6l-6 6 6 6',
+  right: 'M5 12h14M13 6l6 6-6 6',
+  cw: 'M20 4v6h-6M18.5 15a7.5 7.5 0 1 1-1.8-7.8L20 10',
+  ccw: 'M4 4v6h6M5.5 15a7.5 7.5 0 1 0 1.8-7.8L4 10',
+};
+// [clockwise, counter-clockwise] as the child sees the layer move.
+const MOVE_ARROW: Record<string, [keyof typeof ARROWS, keyof typeof ARROWS]> = {
+  R: ['up', 'down'],
+  L: ['down', 'up'],
+  U: ['left', 'right'],
+  D: ['right', 'left'],
+  F: ['cw', 'ccw'],
+};
+export const IconMove = ({ move, size = 30, ...r }: P & { move: Move }) => (
+  <svg {...base(size, r)} fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round">
+    <path d={ARROWS[MOVE_ARROW[move.axis][move.turns === 3 ? 1 : 0]]} />
   </svg>
 );

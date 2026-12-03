@@ -13,10 +13,10 @@
 .node--won .node__ball { background: var(--sun); border: 5px solid var(--white); box-shadow: 0 6px 0 rgba(19, 41, 75, 0.35); }
 .node--now .node__ball { width: 108px; height: 108px; margin-top: -10px; background: var(--white); border: 8px solid var(--sun); color: var(--navy);
   font-family: var(--font-display); font-weight: 800; font-size: 52px; animation: node-ring 1.6s ease-out infinite; }
-.node--locked .node__ball, .node--soon .node__ball { width: 80px; height: 80px; background: rgba(255, 255, 255, 0.18); border: 4px dashed rgba(255, 255, 255, 0.7); color: var(--white); }
+.node--locked .node__ball { width: 80px; height: 80px; background: rgba(255, 255, 255, 0.18); border: 4px dashed rgba(255, 255, 255, 0.7); color: var(--white); }
 .node__label { padding: 5px 14px; border-radius: 999px; background: var(--navy); font-weight: 800; font-size: 18px; white-space: nowrap; }
-.node--locked .node__label, .node--soon .node__label { background: rgba(19, 41, 75, 0.55); }
-.node__soon { font-weight: 800; font-size: 14px; color: rgba(255, 255, 255, 0.92); }
+.node--locked .node__label { background: rgba(19, 41, 75, 0.55); }
+.node__soon { font-weight: 700; font-size: 15px; white-space: nowrap; color: rgba(255, 255, 255, 0.92); }
 .node__stars { display: flex; gap: 2px; color: rgba(255, 255, 255, 0.6); }
 .node--final .node__ball { width: 116px; height: 116px; background: var(--navy); border: 5px solid rgba(255, 255, 255, 0.7); }
 @keyframes node-ring { 0% { box-shadow: 0 0 0 0 rgba(255, 197, 49, 0.75); } 100% { box-shadow: 0 0 0 22px rgba(255, 197, 49, 0); } }
@@ -24,6 +24,7 @@
 .panel { flex: 0 0 368px; background: var(--white); color: var(--navy); border-radius: 28px; padding: 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 10px 0 rgba(19, 41, 75, 0.25); }
 .panel__eyebrow { font-weight: 800; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; color: #1e6b34; }
 .panel__title { font-family: var(--font-display); font-weight: 800; font-size: 36px; line-height: 1.05; }
+.panel__dance { margin-top: 4px; font-size: 18px; font-weight: 700; color: var(--muted); }
 .panel__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .lesson-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border-radius: 16px; border: 0; background: #f2f6f3; color: var(--navy); text-align: left; }
 .lesson-row--now { background: #fff3cc; }
