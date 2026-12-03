@@ -35,13 +35,12 @@ export class CubeScene {
   private cubies = new Map<string, THREE.Group>();
   private stickerMats: THREE.MeshBasicMaterial[] = [];
   private arrow = new THREE.Group();
-  private glow = new THREE.Group();
+  private glow: THREE.Mesh[] = [];
   private disposables: { dispose(): void }[] = [];
   private dirty = true;
   private anim: { pivot: THREE.Group; axis: THREE.Vector3; angle: number; start: number; dur: number; done: () => void } | null = null;
   private peek = { active: false, x: 0, y: 0, returnStart: 0 };
   private reduceMotion: boolean;
-  private highlightOn = false;
 
   private canvas: HTMLCanvasElement;
 
@@ -58,7 +57,7 @@ export class CubeScene {
     this.scene.add(sun);
     this.scene.add(this.root);
     this.buildCubies();
-    this.root.add(this.arrow, this.glow);
+    this.root.add(this.arrow);
     this.bindPointer();
     this.renderer.setAnimationLoop(t => this.tick(t));
   }
@@ -148,20 +147,30 @@ export class CubeScene {
     this.arrow.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })));
   }
 
+  /** Ring these stickers; each ring belongs to its cubie, so it turns with the layer. */
   setHighlight(indices: number[]) {
-    this.clearGroup(this.glow);
-    this.highlightOn = indices.length > 0;
+    this.clearGlow();
     const geo = new THREE.ShapeGeometry(roundedRect(STICKER + 0.14, 0.16), 6);
     for (const i of indices) {
       const s = STICKERS[i];
       const mat = new THREE.MeshBasicMaterial({ color: HIGHLIGHT_HEX, transparent: true, opacity: 0.9 });
       const ring = new THREE.Mesh(geo, mat);
       const n = v3(s.normal);
-      ring.position.copy(v3(s.pos).add(n.clone().multiplyScalar(CUBIE / 2 + 0.002)));
-      ring.lookAt(v3(s.pos).add(n.clone().multiplyScalar(2)));
-      this.glow.add(ring);
+      ring.position.copy(n.clone().multiplyScalar(CUBIE / 2 + 0.002));
+      ring.lookAt(n.clone().multiplyScalar(2));
+      this.cubies.get(s.pos.join(','))!.add(ring);
+      this.glow.push(ring);
     }
     this.dirty = true;
+  }
+
+  private clearGlow() {
+    for (const ring of this.glow) {
+      ring.removeFromParent();
+      ring.geometry.dispose();
+      (ring.material as THREE.Material).dispose();
+    }
+    this.glow = [];
   }
 
   private clearGroup(g: THREE.Group) {
@@ -226,9 +235,9 @@ export class CubeScene {
       }
       this.dirty = true;
     }
-    if (this.highlightOn && !this.reduceMotion) {
+    if (this.glow.length && !this.reduceMotion) {
       const o = 0.55 + 0.45 * Math.sin(now / 260);
-      for (const child of this.glow.children) ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = o;
+      for (const ring of this.glow) (ring.material as THREE.MeshBasicMaterial).opacity = o;
       this.dirty = true;
     }
     if (this.dirty) {
@@ -241,7 +250,7 @@ export class CubeScene {
     this.renderer.setAnimationLoop(null);
     this.finishAnim();
     this.clearGroup(this.arrow);
-    this.clearGroup(this.glow);
+    this.clearGlow();
     const c = this.canvas;
     c.removeEventListener('pointerdown', this.onDown);
     c.removeEventListener('pointermove', this.onMove);

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { applyMoves } from './moves';
 import { parseMoves } from './notation';
-import { describeStep, holdInstruction, orientationLabel } from './kidText';
+import { DANCES } from './dances';
+import { describeStep, holdInstruction, orientationLabel, shortMove } from './kidText';
 import { turnSteps, type Step } from './steps';
 import { S } from './testUtils';
 
@@ -55,5 +56,14 @@ describe('kid text', () => {
   it('speech mirrors text for now', () => {
     const d = describeStep(turnSteps('R')[0], S);
     expect(d.speech).toBe(d.text);
+  });
+  it('has a short label for every move of every dance', () => {
+    expect(DANCES.thangMay.moves.map(shortMove)).toEqual(['Phải lên', 'Trên sang trái', 'Phải xuống', 'Trên sang phải']);
+    expect(shortMove(parseMoves('U2')[0])).toBe('Trên sang trái 2 lần');
+    for (const d of Object.values(DANCES)) {
+      const labels = new Map(d.moves.map(m => [`${m.axis}${m.turns}`, shortMove(m)]));
+      expect(new Set(labels.values()).size).toBe(labels.size);
+      for (const l of labels.values()) expect(l).not.toMatch(/\b[RULDF]\b/);
+    }
   });
 });

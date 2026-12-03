@@ -9,6 +9,7 @@ export * from './kidText';
 export * from './pieces';
 export * from './validate';
 export * from './stages';
+export * from './focus';
 export * from './lessons';
 export * from './scramble';
 export * from './solver/index';

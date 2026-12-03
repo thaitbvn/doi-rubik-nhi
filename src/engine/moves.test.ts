@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { equalStates, CENTER, FACES, WHITE, RED, GREEN, YELLOW, ORANGE, BLUE } from './cube';
-import { applyMoves, invertMoves, simplifyMoves } from './moves';
+import { applyMove, applyMoves, invertMoves, moveSticker, simplifyMoves } from './moves';
 import { parseMoves, formatMoves } from './notation';
 import { mulberry32, randomMoves } from './rng';
 import { S, after } from './testUtils';
@@ -54,5 +54,15 @@ describe('moves', () => {
     expect(f('U2 U')).toBe("U'");
     expect(f("R U U' R'")).toBe('');
     expect(f('y y')).toBe('y2');
+  });
+  it('moveSticker follows one sticker through a move', () => {
+    const rng = mulberry32(5);
+    for (const m of [...randomMoves(rng, 20, { faces: FACES }), ...parseMoves("x y' z2")]) {
+      for (let i = 0; i < 54; i++) {
+        const marked = new Uint8Array(54);
+        marked[i] = 1;
+        expect(applyMove(marked, m)[moveSticker(i, m)]).toBe(1);
+      }
+    }
   });
 });

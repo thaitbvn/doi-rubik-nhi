@@ -60,6 +60,11 @@ export function applyMove(s: CubeState, m: Move): CubeState {
   return out;
 }
 
+/** Where the sticker at `index` lands after a move. */
+export function moveSticker(index: number, m: Move): number {
+  return PERMS.get(m.axis + m.turns)![index];
+}
+
 export function applyMoves(s: CubeState, ms: readonly Move[]): CubeState {
   let cur = s;
   for (const m of ms) cur = applyMove(cur, m);

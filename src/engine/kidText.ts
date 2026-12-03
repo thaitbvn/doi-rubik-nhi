@@ -21,6 +21,21 @@ const TURN_TEXT: Record<string, [string, string, string]> = {
   F: ['Mặt trước xoay theo chiều kim đồng hồ', 'Mặt trước xoay ngược chiều kim đồng hồ', 'Mặt trước xoay 2 lần'],
 };
 
+// Tile labels on the dance card: the arrow icon above them shows the direction too.
+const SHORT_TEXT: Record<string, [string, string]> = {
+  R: ['Phải lên', 'Phải xuống'],
+  L: ['Trái xuống', 'Trái lên'],
+  U: ['Trên sang trái', 'Trên sang phải'],
+  D: ['Dưới sang phải', 'Dưới sang trái'],
+  F: ['Trước xuôi chiều', 'Trước ngược chiều'],
+};
+
+export function shortMove(move: Move): string {
+  const row = SHORT_TEXT[move.axis];
+  if (!row) throw new Error(`Không có nhãn cho nước ${move.axis}`);
+  return move.turns === 2 ? `${row[0]} 2 lần` : row[move.turns === 1 ? 0 : 1];
+}
+
 const up = (s: CubeState) => COLOR_NAME_VI[s[CENTER.U] as Color];
 const front = (s: CubeState) => COLOR_NAME_VI[s[CENTER.F] as Color];
 

@@ -1,7 +1,8 @@
 // Lesson catalogue. Text here is what Tròn says: parents may edit it (keep each line ≤ 12 words).
 import { buildLesson, STAGE_NAMES, type Lesson, type LessonVariant, type StageId } from '../engine';
 
-export type LessonKind = 'watch' | 'self' | 'final';
+/** 'dance' is a practice lesson: mini games, then the dance on the real cube. */
+export type LessonKind = 'watch' | 'self' | 'final' | 'dance';
 
 export interface LessonSpec {
   title: string;

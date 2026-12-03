@@ -1,11 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { applySteps, equalStates, solvedState } from '../engine';
-import { MATCHES } from '../content/matches';
+import { applyMoves, applySteps, equalStates, expandSteps, isSolved, solvedState, TEMP_MESS_NOTE, type LessonVariant } from '../engine';
+import { MATCHES, type LessonKind, type LessonSpec } from '../content/matches';
 import { answer, expectedState, hint, next, resumeAfterRescue, starsOf, startSession, view, type Phase, type Session } from './session';
 
 const M1 = MATCHES[0];
 const M2 = MATCHES[1];
 const words = (s: string) => s.trim().split(/\s+/).length;
+/** Longest sentence of a spoken line. */
+const longest = (s: string) => Math.max(...s.split(/(?<=[.!?])\s+/).map(words));
+const spec = (variant: LessonVariant, kind: LessonKind = 'watch'): LessonSpec => ({ title: 'Thử', kind, intro: 'Thử nhé!', rounds: [{ variant, seed: 1 }] });
+const start = (match: number, variant: LessonVariant, kind?: LessonKind) => startSession(MATCHES[match - 1], spec(variant, kind), 0);
+const toSolve = (s: Session) => {
+  s = answer(s, true);
+  while (s.phase === 'setup') s = next(s);
+  return s;
+};
 
 /** Drive a session to the end answering "yes"; returns visited phases in order (deduplicated runs). */
 function playThrough(s: Session, onView?: (s: Session) => void): { s: Session; phases: Phase[] } {
@@ -92,5 +101,103 @@ describe('lesson session', () => {
     const round = s.rounds[0];
     s = next(next(s));
     expect(equalStates(expectedState(s), applySteps(solvedState(), round.lesson.setup.slice(0, 2)))).toBe(true);
+  });
+
+  describe('dances', () => {
+    const VARIANTS: [number, LessonVariant][] = [
+      [3, 'corner-3'], [3, 'corner-5'], [3, 'cycle-thangMay'], [4, 'edge-right'], [5, 'yellow-l'], [6, 'sides-2'], [7, 'twist'], [7, 'swap-twist'],
+    ];
+    it('keeps the picture equal to the real cube at every step', () => {
+      for (const [m, v] of VARIANTS) {
+        let cube = solvedState();
+        const { s } = playThrough(start(m, v), cur => {
+          const w = view(cur);
+          if (w.phase !== 'hold') expect(equalStates(w.before, cube)).toBe(true);
+          expect(longest(w.say)).toBeLessThanOrEqual(12);
+          expect(longest(w.speech)).toBeLessThanOrEqual(12);
+          if (w.step) cube = applyMoves(cube, expandSteps([w.step]));
+        });
+        expect(s.phase).toBe('done');
+        expect(isSolved(cube)).toBe(true);
+      }
+    });
+    it('shows the first round of a dance move by move, then the whole dance at once', () => {
+      let s = toSolve(start(3, 'corner-3'));
+      const seen: unknown[] = [];
+      while (s.phase === 'solve') {
+        const { dance } = view(s);
+        seen.push([dance!.rep, dance!.index]);
+        expect(dance).toMatchObject({ id: 'thangMay', repeat: 3 });
+        s = next(s);
+      }
+      expect(seen).toEqual([[1, 0], [1, 1], [1, 2], [1, 3], [2, null], [3, null]]);
+    });
+    it('says the name of the dance before its first move', () => {
+      let s = toSolve(start(3, 'corner-3'));
+      expect(view(s).say).toBe('Mặt phải đi lên');
+      expect(view(s).speech).toBe('Điệu Thang máy. Mặt phải đi lên');
+      s = next(s);
+      expect(view(s).speech).toBe('Mặt trên sang trái');
+      s = next(next(next(s)));
+      expect(view(s).say).toBe('Làm lại điệu Thang máy');
+    });
+    it('a hint in a self lesson opens one whole round of the dance', () => {
+      let s = toSolve(start(3, 'corner-1', 'self'));
+      expect(view(s).dance).toBeNull();
+      s = hint(s);
+      expect(view(s).dance).toEqual({ id: 'thangMay', rep: 1, repeat: 1, index: null });
+      expect(view(s).say).toBe('Làm điệu Thang máy');
+      expect(view(s).canHint).toBe(false);
+    });
+    it('reads the note before its step, without moving the cube', () => {
+      let s = toSolve(start(7, 'twist'));
+      for (let i = 0; i < 50 && !view(s).note; i++) s = next(s);
+      const note = view(s);
+      expect(note.say).toBe(TEMP_MESS_NOTE);
+      expect(note.step).toBeNull();
+      s = next(s);
+      const after = view(s);
+      expect(after.note).toBe(false);
+      expect(after.dance).toMatchObject({ id: 'thangMay', rep: 1, index: 0 });
+      expect(after.index).toBe(note.index);
+      expect(equalStates(after.before, note.before)).toBe(true);
+      let notes = 0;
+      for (; s.phase === 'solve'; s = next(s)) notes += view(s).note ? 1 : 0;
+      expect(notes).toBe(0);
+    });
+    it('a self lesson shows the note once, before the child starts', () => {
+      let s = toSolve(start(7, 'twist', 'self'));
+      expect(view(s).note).toBe(true);
+      expect(view(s).canHint).toBe(false);
+      expect(hint(s)).toBe(s);
+      s = next(s);
+      expect(s.phase).toBe('solve');
+      expect(view(s).note).toBe(false);
+      expect(view(s).say).toBe('Con tự làm nhé! Quên thì bấm Gợi ý.');
+      expect(view(s).canHint).toBe(true);
+      for (let i = 0; i < 50 && view(s).canHint; i++) {
+        s = hint(s);
+        expect(view(s).note).toBe(false);
+      }
+    });
+    it('highlights the same piece through a dance and drops it at home', () => {
+      let s = toSolve(start(3, 'corner-3'));
+      const colors = () => view(s).focus.map(i => view(s).before[i]).sort().join();
+      const want = colors();
+      expect(want.split(',').length).toBe(3);
+      for (; s.phase === 'solve'; s = next(s)) expect(colors()).toBe(want);
+      expect(view(s).focus).toEqual([]);
+    });
+    it('asks "như mới chưa" only once in match 7 and in practice', () => {
+      expect(playThrough(start(7, 'swap-1')).phases).toEqual(['hold', 'setup', 'solve', 'check', 'done']);
+      expect(playThrough(start(3, 'cycle-thangMay', 'dance')).phases).toEqual(['hold', 'setup', 'solve', 'check', 'done']);
+      expect(playThrough(start(3, 'corner-1')).phases).toEqual(['hold', 'setup', 'solve', 'goal', 'check', 'done']);
+    });
+    it('introduces the lesson once, while the child picks up the cube', () => {
+      const s = start(3, 'corner-1');
+      expect(view(s).intro).toBe('Thử nhé!');
+      expect(view(s).speech).toBe('Thử nhé! Cầm khối như mới: tâm TRẮNG ở trên, XANH LÁ ở trước');
+      expect(view(answer(s, true)).intro).toBeNull();
+    });
   });
 });
