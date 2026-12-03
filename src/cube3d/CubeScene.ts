@@ -150,13 +150,14 @@ export class CubeScene {
   /** Ring these stickers; each ring belongs to its cubie, so it turns with the layer. */
   setHighlight(indices: number[]) {
     this.clearGlow();
-    const geo = new THREE.ShapeGeometry(roundedRect(STICKER + 0.14, 0.16), 6);
+    const frame = roundedRect(0.95, 0.18);
+    frame.holes.push(roundedRect(0.66, 0.08));
     for (const i of indices) {
       const s = STICKERS[i];
       const mat = new THREE.MeshBasicMaterial({ color: HIGHLIGHT_HEX, transparent: true, opacity: 0.9 });
-      const ring = new THREE.Mesh(geo, mat);
+      const ring = new THREE.Mesh(new THREE.ShapeGeometry(frame, 6), mat);
       const n = v3(s.normal);
-      ring.position.copy(n.clone().multiplyScalar(CUBIE / 2 + 0.002));
+      ring.position.copy(n.clone().multiplyScalar(CUBIE / 2 + 0.012));
       ring.lookAt(n.clone().multiplyScalar(2));
       this.cubies.get(s.pos.join(','))!.add(ring);
       this.glow.push(ring);
@@ -236,7 +237,7 @@ export class CubeScene {
       this.dirty = true;
     }
     if (this.glow.length && !this.reduceMotion) {
-      const o = 0.55 + 0.45 * Math.sin(now / 260);
+      const o = 0.8 + 0.2 * Math.sin(now / 260);
       for (const ring of this.glow) (ring.material as THREE.MeshBasicMaterial).opacity = o;
       this.dirty = true;
     }
