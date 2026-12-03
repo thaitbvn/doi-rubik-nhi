@@ -8,7 +8,7 @@ App giúp các bé học giải khối Rubik 3x3 từng bước trên iPad, cùn
 - **Cứu bóng**: khi khối bị lệch, bố mẹ tô màu khối thật lên màn hình, Tròn chỉ cách đưa khối về như mới.
 - Mọi dữ liệu chỉ lưu trên iPad. App không có quảng cáo, không đăng nhập.
 
-Bản hiện tại có Trận 1 (Bông hoa trắng) và Trận 2 (Dấu cộng trắng). Các trận sau sẽ có ở bản tiếp theo.
+Bản hiện tại có đủ 7 trận, từ Bông hoa trắng tới Góc vàng, kèm mini game tập điệu và tủ cúp. "Trận đấu thật" (giải trọn khối bị xáo) sẽ có ở bản tiếp theo.
 
 ## Cài lên iPad
 
