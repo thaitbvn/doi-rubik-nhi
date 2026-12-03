@@ -12,5 +12,6 @@ export const STICKER_HEX: Record<Color, string> = {
 
 export const CUBE_BODY_HEX = '#1B2030';
 export const HIGHLIGHT_HEX = '#FFC531';
-export const ARROW_HEX = '#FFFFFF';
-export const ARROW_EDGE_HEX = '#13294B';
+// Navy with a white edge: readable on every sticker colour, white included.
+export const ARROW_HEX = '#13294B';
+export const ARROW_EDGE_HEX = '#FFFFFF';

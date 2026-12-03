@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { STICKERS, type Color, type CubeState, type Move, type Vec3 } from '../engine';
-import { arrowPath, moveRotation } from './geometry';
+import { arrowShape, moveRotation, type ArrowShape } from './geometry';
 import { ARROW_EDGE_HEX, ARROW_HEX, CUBE_BODY_HEX, HIGHLIGHT_HEX, STICKER_HEX } from './palette';
 
 const CUBIE = 0.96;
@@ -125,32 +125,27 @@ export class CubeScene {
 
   setArrow(move: Move | null) {
     this.clearGroup(this.arrow);
-    const pts = move ? arrowPath(move) : [];
-    if (pts.length) {
-      const curve = new THREE.CatmullRomCurve3(pts.map(v3), false, 'catmullrom', 0.1);
-      const edge = new THREE.MeshBasicMaterial({ color: ARROW_EDGE_HEX, side: THREE.BackSide });
-      const fill = new THREE.MeshBasicMaterial({ color: ARROW_HEX });
-      const outer = new THREE.TubeGeometry(curve, 48, 0.14, 12, false);
-      const inner = new THREE.TubeGeometry(curve, 48, 0.085, 12, false);
-      const end = v3(pts[pts.length - 1]);
-      const dir = end.clone().sub(curve.getPointAt(0.96)).normalize();
-      const headOuter = new THREE.ConeGeometry(0.32, 0.54, 20);
-      const headInner = new THREE.ConeGeometry(0.25, 0.44, 20);
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      const mk = (geo: THREE.BufferGeometry, mat: THREE.Material, pos?: THREE.Vector3) => {
-        const m = new THREE.Mesh(geo, mat);
-        if (pos) {
-          m.position.copy(pos);
-          m.quaternion.copy(q);
-        }
-        this.arrow.add(m);
-      };
-      mk(outer, edge);
-      mk(inner, fill);
-      mk(headOuter, edge, end.clone().add(dir.clone().multiplyScalar(0.18)));
-      mk(headInner, fill, end.clone().add(dir.clone().multiplyScalar(0.2)));
+    if (move) {
+      this.addArrowLayer(arrowShape(move, 0.07), ARROW_EDGE_HEX);
+      this.addArrowLayer(arrowShape(move), ARROW_HEX);
     }
     this.dirty = true;
+  }
+
+  private addArrowLayer(shape: ArrowShape | null, color: string) {
+    if (!shape) return;
+    const points = [...shape.body.flat(), ...shape.head];
+    const index: number[] = [];
+    for (let i = 0; i + 1 < shape.body.length; i++) {
+      const k = i * 2;
+      index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    }
+    const h = shape.body.length * 2;
+    index.push(h, h + 1, h + 2);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+    geo.setIndex(index);
+    this.arrow.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })));
   }
 
   setHighlight(indices: number[]) {

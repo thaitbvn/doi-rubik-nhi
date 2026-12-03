@@ -16,6 +16,7 @@
 .hold-chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #f2f4f7; font-weight: 800; font-size: 21px; }
 .hold-chip__swatch { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--navy); }
 .player__cube { position: relative; flex: 1; min-height: 0; }
+.cube-x2 { position: absolute; top: 0; right: 0; padding: 4px 18px; border-radius: 999px; background: var(--navy); color: var(--white); font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1.2; pointer-events: none; }
 .player__side { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
 .player__talk { display: flex; align-items: flex-end; gap: 12px; }
 .player__bubble { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; }

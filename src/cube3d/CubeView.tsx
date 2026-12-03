@@ -94,6 +94,7 @@ export default function CubeView({ state, moves, playKey = 0, speed = 'normal', 
   return (
     <div ref={wrap} style={{ position: 'absolute', inset: 0 }}>
       <canvas ref={canvas} role="img" aria-label={label ?? 'Khối Rubik'} style={{ width: '100%', height: '100%', display: 'block' }} />
+      {arrow?.turns === 2 && <span className="cube-x2" aria-hidden="true">×2</span>}
     </div>
   );
 }

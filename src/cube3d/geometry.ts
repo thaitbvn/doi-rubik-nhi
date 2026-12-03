@@ -35,20 +35,45 @@ const PATH_FACES: Partial<Record<Axis, [Vec3, Vec3]>> = {
   y: [AXIS.R, AXIS.F],
   z: [AXIS.U, AXIS.R],
 };
-const PATH_2D: [number, number][] = [
-  [1.56, -0.9],
-  [1.56, 1.25],
-  [1.25, 1.56],
-  [-0.9, 1.56],
-];
+export interface ArrowShape {
+  /** Left/right edge pairs of the flat band, from tail to head. */
+  body: [Vec3, Vec3][];
+  /** Flat triangle lying on the end face: tip, left, right. */
+  head: [Vec3, Vec3, Vec3];
+}
 
-/** Points of the curved arrow drawn just outside the turning layer (half turns reuse the quarter path). */
-export function arrowPath(m: Move): Vec3[] {
+const SURFACE = 1.55; // just above the stickers (1.486)
+const BEND = 0.3;
+const BODY_HALF = 0.16;
+const HEAD_HALF = 0.42;
+const HEAD_FROM = 0.2;
+const HEAD_TO = -0.85;
+
+/**
+ * Flat arrow laid on the turning layer, across two faces the child can see. `outline` grows it into
+ * a slightly lower backing shape. Half turns use the same arrow; the view adds "×2".
+ */
+export function arrowShape(m: Move, outline = 0): ArrowShape | null {
   const faces = PATH_FACES[m.axis];
-  if (!faces) return [];
-  const [e1, e2] = faces;
+  if (!faces) return null;
+  const [e1, e2] = m.turns === 3 ? [faces[1], faces[0]] : faces;
   const n = AXIS[m.axis];
-  const off = WHOLE.has(m.axis) ? 0 : 1;
-  const pts = PATH_2D.map(([a, b]) => [0, 1, 2].map(i => n[i] * off + e1[i] * a + e2[i] * b) as Vec3);
-  return m.turns === 3 ? pts.reverse() : pts;
+  const layer = WHOLE.has(m.axis) ? 0 : 1;
+  const s = SURFACE - (outline ? 0.02 : 0);
+  // a: distance along the start face's normal, b: along the end face's normal, w: sideways.
+  const at = (a: number, b: number, w: number) => [0, 1, 2].map(i => n[i] * (layer + w) + e1[i] * a + e2[i] * b) as Vec3;
+
+  const line: [number, number][] = [[s, -0.95 - outline]];
+  for (let k = 0; k <= 6; k++) {
+    const t = (k / 6) * (Math.PI / 2);
+    line.push([s - BEND + BEND * Math.cos(t), s - BEND + BEND * Math.sin(t)]);
+  }
+  line.push([HEAD_FROM, s]);
+
+  const half = BODY_HALF + outline;
+  const wide = HEAD_HALF + outline * 1.1;
+  return {
+    body: line.map(([a, b]) => [at(a, b, -half), at(a, b, half)]),
+    head: [at(HEAD_TO - outline * 1.8, s, 0), at(HEAD_FROM + outline, s, -wide), at(HEAD_FROM + outline, s, wide)],
+  };
 }
