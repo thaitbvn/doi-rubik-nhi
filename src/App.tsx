@@ -1,5 +1,7 @@
 import { ProgressProvider } from './app/ProgressContext';
 import { useRoute } from './app/router';
+import { MATCHES } from './content/matches';
+import DanceScreen from './screens/DanceScreen';
 import HomeScreen from './screens/HomeScreen';
 import LessonScreen from './screens/LessonScreen';
 import MapScreen from './screens/MapScreen';
@@ -15,8 +17,11 @@ function Screen() {
       return <ParentScreen />;
     case 'rescue':
       return <RescueScreen />;
-    case 'lesson':
-      return <LessonScreen key={`${route.match}-${route.lesson}`} match={route.match} lesson={route.lesson} />;
+    case 'lesson': {
+      const spec = MATCHES.find(m => m.id === route.match)?.lessons[route.lesson];
+      const Lesson = spec?.kind === 'dance' ? DanceScreen : LessonScreen;
+      return <Lesson key={`${route.match}-${route.lesson}`} match={route.match} lesson={route.lesson} />;
+    }
     default:
       return <HomeScreen />;
   }

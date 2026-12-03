@@ -8,7 +8,8 @@ import './player.css';
 interface Props {
   header: ReactNode;
   cube: ReactNode;
-  holding: CubeState;
+  /** How to hold the real cube; left out in screen-only games. */
+  holding?: CubeState;
   say: string;
   onSpeak(): void;
   progress?: ReactNode;
@@ -34,11 +35,13 @@ export default function PlayerLayout({ header, cube, holding, say, onSpeak, prog
       {header}
       <main className="player__main">
         <section className="player__stage" aria-label="Khối Rubik">
-          <div className="player__hold">
-            <span className="player__hold-label">Cầm khối:</span>
-            <Chip label="Trên" color={holding[CENTER.U] as Color} />
-            <Chip label="Trước" color={holding[CENTER.F] as Color} />
-          </div>
+          {holding && (
+            <div className="player__hold">
+              <span className="player__hold-label">Cầm khối:</span>
+              <Chip label="Trên" color={holding[CENTER.U] as Color} />
+              <Chip label="Trước" color={holding[CENTER.F] as Color} />
+            </div>
+          )}
           <div className="player__cube">{cube}</div>
           {caption && <p className="player__caption">{caption}</p>}
         </section>

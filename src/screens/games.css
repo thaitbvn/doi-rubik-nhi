@@ -1,0 +1,24 @@
+.game-slots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.game-slot { flex: 1; height: 56px; border-radius: 16px; border: 3px dashed #c3ccd8; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--muted-2); }
+.game-slot--next { border-color: var(--sun-shadow); background: #fff3cc; color: var(--navy); }
+.game-slot--on { border: 0; background: var(--ok); color: var(--white); }
+.game-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.game-tile { min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; border-radius: 20px;
+  border: 3px solid var(--navy); background: var(--white); color: var(--navy); box-shadow: 0 4px 0 rgba(19, 41, 75, 0.25); transition: opacity 0.15s; }
+.game-tile:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.game-tile:disabled { opacity: 0.35; }
+.game-tile--glow { background: var(--sun); animation: tile-ring 1.6s ease-out infinite; }
+@keyframes tile-ring { from { outline: 0 solid rgba(198, 142, 11, 0.8); } to { outline: 14px solid rgba(198, 142, 11, 0); } }
+.game-tile__icon { display: flex; }
+.game-tile__label { font-weight: 800; font-size: 19px; line-height: 1.1; }
+.game-tiles--shots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.game-tiles--shots .game-tile { min-height: 140px; gap: 10px; }
+.game-tiles--shots .game-tile__icon { transform: scale(1.5); }
+.game-tiles--shots .game-tile__label { font-size: 24px; }
+/* The goal: white posts, a net, and one ball per right answer. */
+.goal { height: 96px; display: flex; align-items: flex-end; justify-content: space-evenly; padding: 0 16px 10px; border: 8px solid #cfd7e2; border-bottom: 0; border-radius: 12px 12px 0 0;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 18px), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 18px), var(--grass); }
+.goal__ball { width: 46px; height: 46px; border-radius: 50%; border: 3px dashed rgba(255, 255, 255, 0.75); box-sizing: border-box; }
+.goal__ball--in { border: 4px solid var(--navy); background: radial-gradient(circle at 50% 50%, var(--navy) 0 7px, var(--white) 8px); animation: ball-in 0.35s ease-out; }
+@keyframes ball-in { from { transform: translateY(40px) scale(1.5); } }

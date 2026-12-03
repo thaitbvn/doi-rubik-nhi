@@ -10,7 +10,8 @@ import { speak } from '../app/speech';
 import { MATCHES, lessonsInMatch } from '../content/matches';
 import BigButton from '../ui/BigButton';
 import DanceCard from '../ui/DanceCard';
-import { IconBack, IconBulb, IconCheck, IconReplay, IconStar } from '../ui/icons';
+import { IconBulb, IconCheck, IconReplay, IconStar } from '../ui/icons';
+import PlayerHead from '../ui/PlayerHead';
 import PlayerLayout from '../ui/PlayerLayout';
 
 interface Props {
@@ -147,26 +148,12 @@ export default function LessonScreen({ match, lesson }: Props) {
   }
 
   const header = (
-    <header className="player-head">
-      <div className="player-head__left">
-        <button type="button" className="round-btn" aria-label="Về bản đồ" onClick={() => navigate({ name: 'map' })}>
-          <IconBack />
-        </button>
-        <div className="player-head__titles">
-          <h1 className="player-head__title">{`Trận ${m.id} · ${m.name}`}</h1>
-          <span className="player-head__sub">
-            {`Bài ${lesson + 1} · ${session.spec.title}`}
-            {v.rounds > 1 ? ` · Đề ${v.round + 1}/${v.rounds}` : ''}
-          </span>
-        </div>
-      </div>
-      <div className="player-head__right">
-        <div className="player-head__stars" role="img" aria-label={`${stars} trên 3 sao`}>
-          {[0, 1, 2].map(i => <IconStar key={i} size={30} filled={i < stars} />)}
-        </div>
-        <span className="player-head__chip" data-testid="phase">{v.label}</span>
-      </div>
-    </header>
+    <PlayerHead
+      title={`Trận ${m.id} · ${m.name}`}
+      sub={`Bài ${lesson + 1} · ${session.spec.title}${v.rounds > 1 ? ` · Đề ${v.round + 1}/${v.rounds}` : ''}`}
+      stars={stars}
+      chip={v.label}
+    />
   );
 
   const isSelfSolve = session.spec.kind === 'self' && v.phase === 'solve';

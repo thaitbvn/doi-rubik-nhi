@@ -23,20 +23,28 @@ export interface OrderGame {
   placed: Move[];
   /** Tile of the last wrong tap. */
   wrong: number | null;
+  /** Wrong taps since the last right one. */
+  misses: number;
 }
 
 export function startOrder(dance: DanceId, rng: Rng): OrderGame {
   const { moves } = DANCES[dance];
   let mixed = shuffle(rng, moves);
   while (mixed.every((m, i) => same(m, moves[i]))) mixed = shuffle(rng, moves);
-  return { dance, pool: mixed.map(move => ({ move, used: false })), placed: [], wrong: null };
+  return { dance, pool: mixed.map(move => ({ move, used: false })), placed: [], wrong: null, misses: 0 };
 }
 
 export function placeTile(g: OrderGame, i: number): OrderGame {
   const tile = g.pool[i];
   if (!tile || tile.used) return g;
-  if (!same(tile.move, DANCES[g.dance].moves[g.placed.length])) return { ...g, wrong: i };
-  return { ...g, wrong: null, placed: [...g.placed, tile.move], pool: g.pool.map((t, k) => (k === i ? { ...t, used: true } : t)) };
+  if (!same(tile.move, DANCES[g.dance].moves[g.placed.length])) return { ...g, wrong: i, misses: g.misses + 1 };
+  return { ...g, wrong: null, misses: 0, placed: [...g.placed, tile.move], pool: g.pool.map((t, k) => (k === i ? { ...t, used: true } : t)) };
+}
+
+/** After two wrong taps the right tile lights up. */
+export function tileHint(g: OrderGame): number | null {
+  if (g.misses < 2) return null;
+  return g.pool.findIndex(t => !t.used && same(t.move, DANCES[g.dance].moves[g.placed.length]));
 }
 
 export const orderDone = (g: OrderGame) => g.placed.length === g.pool.length;

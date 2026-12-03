@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CENTER, DANCES, YELLOW, applyMove, equalStates, mulberry32, shortMove, type DanceId } from '../engine';
-import { orderDone, penaltyDone, placeTile, shoot, startOrder, startPenalty } from './games';
+import { orderDone, penaltyDone, placeTile, shoot, startOrder, startPenalty, tileHint } from './games';
 
 const IDS = Object.keys(DANCES) as DanceId[];
 const key = (m: { axis: string; turns: number }) => m.axis + m.turns;
@@ -29,6 +29,16 @@ describe('Xếp đội hình', () => {
     expect(again).toBe(g);
     for (const k of ['U1', 'R3', 'U3']) g = placeTile(g, at(k));
     expect(orderDone(g)).toBe(true);
+  });
+  it('lights up the right tile after two wrong taps', () => {
+    let g = startOrder('thangMay', mulberry32(3));
+    const at = (k: string) => g.pool.findIndex(t => key(t.move) === k);
+    g = placeTile(g, at('U1'));
+    expect(tileHint(g)).toBeNull();
+    g = placeTile(g, at('R3'));
+    expect(tileHint(g)).toBe(at('R1'));
+    g = placeTile(g, at('R1'));
+    expect(tileHint(g)).toBeNull();
   });
   it('accepts either copy of a repeated move', () => {
     let g = startOrder('rePhai', mulberry32(1));
