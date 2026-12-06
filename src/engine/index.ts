@@ -8,6 +8,7 @@ export * from './steps';
 export * from './kidText';
 export * from './pieces';
 export * from './validate';
+export * from './locate';
 export * from './stages';
 export * from './focus';
 export * from './lessons';

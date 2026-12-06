@@ -33,7 +33,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    exclude: [...configDefaults.exclude, '**/*.stress.test.ts'],
+    exclude: [...configDefaults.exclude, '**/*.stress.test.ts', '.worktrees/**'],
     setupFiles: ['src/test/setup.ts'],
   },
 })

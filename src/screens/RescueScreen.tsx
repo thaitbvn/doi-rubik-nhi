@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { applySteps, describeStep, expandSteps, holdInstruction, solvedState, validateFacelets, type Color, type CubeState, type Step } from '../engine';
+import { applySteps, describeStep, expandSteps, holdInstruction, locateMistake, solvedState, validateFacelets, type Color, type CubeState, type Step } from '../engine';
 import CubeView from '../cube3d/CubeView';
 import { STICKER_HEX } from '../cube3d/palette';
 import { orientToPainter } from '../app/orient';
@@ -31,7 +31,9 @@ type Stage = { name: 'gate' } | { name: 'paint' } | { name: 'solving' } | { name
 export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, number] }) {
   const ticket = useMemo(() => loadTicket(), []);
   const [stage, setStage] = useState<Stage>({ name: 'gate' });
-  const [paint, setPaint] = useState<number[]>(() => Array.from(orientToPainter(ticket ? Uint8Array.from(ticket.expected) : solvedState())));
+  // What the app expected the cube to look like: the pre-filled picture, and the reference for guessing mistakes.
+  const reference = useMemo(() => orientToPainter(ticket ? Uint8Array.from(ticket.expected) : solvedState()), [ticket]);
+  const [paint, setPaint] = useState<number[]>(() => Array.from(reference));
   const [selected, setSelected] = useState<Color>(1);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [suspects, setSuspects] = useState<number[]>([]);
@@ -63,8 +65,11 @@ export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, n
       setMessage({ text: 'Khối tô đúng rồi! Bấm "Xong, giải tiếp".', ok: true });
       return r.state;
     }
-    setSuspects(r.suspects);
-    setMessage({ text: validationMessage(r.error, paint), ok: false });
+    const located = r.error === 'parity' || r.error === 'corner-twist' || r.error === 'edge-flip'
+      ? locateMistake(paint as Color[], reference, r.error)
+      : r.suspects;
+    setSuspects(located);
+    setMessage({ text: validationMessage(r.error, paint, located.length > 0), ok: false });
     return null;
   };
   const solve = async () => {
@@ -158,7 +163,7 @@ export default function RescueScreen({ gateNumbers }: { gateNumbers?: [number, n
           </section>
           <section className="rescue__card rescue__preview" aria-label="Xem trước">
             <div className="rescue__preview-cube">
-              <CubeView state={preview} label="Khối bố mẹ vừa tô" />
+              <CubeView state={preview} highlight={suspects} label="Khối bố mẹ vừa tô" />
             </div>
             <p className="rescue__preview-text">Hình này phải giống khối trong tay khi nhìn từ góc trên bên phải.</p>
           </section>

@@ -23,6 +23,12 @@ function passGate() {
 }
 
 describe('validationMessage', () => {
+  it('points at the orange squares when the mistake was found', () => {
+    expect(validationMessage('parity', [], true)).toBe('Có hai miếng bị tô đổi chỗ cho nhau, nhiều khả năng ở các ô viền cam. Bố mẹ so các ô đó với khối thật nhé.');
+    expect(validationMessage('corner-twist', [], true)).toMatch(/viền cam/);
+    expect(validationMessage('edge-flip', [], true)).toMatch(/viền cam/);
+    expect(validationMessage('parity', [])).toBe('Có hai miếng bị tô đổi chỗ cho nhau. Bố mẹ xem lại từng mặt, nhất là mặt Sau và mặt Dưới nhé.');
+  });
   it('names the colours with the wrong count', () => {
     const colors = Array.from({ length: 54 }, (_, i) => Math.floor(i / 9));
     colors[18] = 1;
@@ -73,5 +79,18 @@ describe('RescueScreen', () => {
     });
     expect(screen.getByText(/Tròn chưa tính được/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Xong, giải tiếp' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+  it('shows which squares were probably swapped', () => {
+    passGate();
+    const net = () => within(screen.getByRole('group', { name: 'Khối trải phẳng' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Đỏ/ }));
+    fireEvent.click(net().getByRole('button', { name: 'Mặt trước, ô 2, màu xanh lá' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Xanh lá/ }));
+    fireEvent.click(net().getByRole('button', { name: 'Mặt phải, ô 2, màu đỏ' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+    expect(screen.getByRole('status').textContent).toMatch(/viền cam/);
+    const marked = Array.from(document.querySelectorAll('.rescue__cell--suspect')).map(c => c.getAttribute('aria-label'));
+    expect(marked.sort()).toEqual(['Mặt phải, ô 2, màu xanh lá', 'Mặt trước, ô 2, màu đỏ']);
+    expect(cube.props?.highlight?.slice().sort((a, b) => a - b)).toEqual([10, 19]);
   });
 });
